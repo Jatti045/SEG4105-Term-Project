@@ -1,9 +1,13 @@
 {
   "diagram": "Context Data Flow Diagram",
   "notation": "Gane-Sarson",
-  "version": "2.0",
+  "version": "3.0",
   "changes_from_deliverable_1": [
-    "Added the Physical Refrigerator Contents external entity (E4) and its data flow (F7). The cameras and sensors are inside the system boundary, so the items they observe are the source of that data. Without E4, on-device capture had no input source."
+    "Added the Physical Refrigerator Contents external entity (E4) and its data flow (F7). The cameras and sensors are inside the system boundary, so the items they observe are the source of that data. Without E4, on-device capture had no input source.",
+    "F1 adds row setups: staff choose which product each fridge row holds, on the fridge, from the product catalog (ADR-003).",
+    "F5 adds product details and fridge layout: the manager maintains the product catalog and places fridges on the kitchen floor plan.",
+    "Alerts in F6 include stock mismatches, raised when a row's weight doesn't match its listed items.",
+    "F7 carries a PNG image and a weight for each row; the fridge sends no item counts (ADR-001)."
   ],
   "layout": {
     "nodes": {
@@ -56,7 +60,7 @@
         ],
         "label_segment": 0,
         "label_side": "above",
-        "label_wrap": 38
+        "label_wrap": 46
       },
       "F2": {
         "path": [
@@ -128,7 +132,8 @@
           ]
         ],
         "label_segment": 0,
-        "label_side": "above"
+        "label_side": "above",
+        "label_wrap": 42
       },
       "F6": {
         "path": [
@@ -171,14 +176,14 @@
   "system": {
     "id": "0",
     "name": "Smart Inventory Fridge System",
-    "description": "IoT-enabled refrigerator (simulated) and its supporting cloud platform. The fridge sends raw row readings and shelf images to the cloud (ADR-001). The cloud runs image recognition and handles inventory, expiry tracking, alerts, dashboards, and reports."
+    "description": "IoT-enabled refrigerator (simulated) and its supporting cloud platform. Staff set up which product each fridge row holds, and the fridge sends a weight and a PNG image for every row (ADR-001, ADR-003). The cloud counts items from the weights, checks the images with a recognition model, and handles inventory, expiry tracking, alerts, the product catalog, the kitchen floor plan, dashboards, and reports."
   },
   "external_entities": [
     {
       "id": "E1",
       "name": "Kitchen Inventory Staff",
       "type": "person",
-      "description": "Staff who stock and use refrigerated items day to day. They confirm details the system cannot detect and respond to expiry and low-stock alerts."
+      "description": "Staff who stock and use refrigerated items day to day. They confirm details the system cannot detect and respond to expiry and low-stock alerts. They set up which product each fridge row holds."
     },
     {
       "id": "E2",
@@ -190,7 +195,7 @@
       "id": "E3",
       "name": "Manager",
       "type": "person",
-      "description": "Configures alert thresholds and notification preferences, and reviews inventory and usage reports."
+      "description": "Configures alert thresholds and notification preferences, maintains the product catalog and the kitchen layout of fridges, clears alerts, and reviews inventory and usage reports."
     },
     {
       "id": "E4",
@@ -204,7 +209,7 @@
       "id": "F1",
       "from": "E1",
       "to": "0",
-      "label": "Item details, expiry dates, inventory corrections, inventory queries, waste entries",
+      "label": "Item details, expiry dates, inventory corrections, inventory queries, row setups, waste entries",
       "trigger": "On demand, through the dashboard",
       "data": [
         {
@@ -243,6 +248,23 @@
             "filter": {
               "expiry_status": "expiring_soon"
             }
+          }
+        },
+        {
+          "name": "row_setup",
+          "description": "Which product each fridge row holds, chosen on the fridge from the product catalog it pulls (ADR-003).",
+          "example": {
+            "fridge_id": 1,
+            "rows": [
+              {
+                "row_id": 4,
+                "product_id": 3
+              },
+              {
+                "row_id": 1,
+                "product_id": null
+              }
+            ]
           }
         },
         {
@@ -390,7 +412,7 @@
       "id": "F5",
       "from": "E3",
       "to": "0",
-      "label": "Alert thresholds, notification preferences, report requests, alert clearances, user accounts",
+      "label": "Alert thresholds, notification preferences, report requests, alert clearances, user accounts, product details, fridge layout",
       "trigger": "On demand, through the dashboard",
       "data": [
         {
@@ -450,6 +472,33 @@
             "email": "sam.rivera@example.com",
             "role": "kitchen_staff"
           }
+        },
+        {
+          "name": "product_details",
+          "description": "Add, change, remove, or restore a product in the catalog. A product with history is archived rather than deleted.",
+          "example": {
+            "action": "add",
+            "name": "Butter 250g",
+            "category": "Dairy",
+            "unit": "block",
+            "unit_weight_g": 260,
+            "package_weight_g": 10,
+            "shelf_life_days": 30,
+            "recognition_label": "butter_250g",
+            "icon": 33
+          }
+        },
+        {
+          "name": "fridge_layout",
+          "description": "Add, rename, or move a fridge on the kitchen floor plan. A new fridge comes with its shelves of empty rows.",
+          "example": {
+            "action": "move",
+            "fridge_id": 1,
+            "name": "Main walk-in",
+            "plan_x": 620,
+            "plan_y": 20,
+            "location": "Main kitchen"
+          }
         }
       ]
     },
@@ -494,7 +543,7 @@
         },
         {
           "name": "alert",
-          "description": "Expiry or low-stock alert, delivered according to the notification preferences.",
+          "description": "Expiry, low-stock, or stock mismatch alert. A stock mismatch means a row's weight doesn't match the items listed in it.",
           "example": {
             "alert_id": "ALR-0907",
             "type": "expiry",
@@ -504,7 +553,7 @@
         },
         {
           "name": "settings_confirmation",
-          "description": "Confirmation that threshold or preference changes were saved.",
+          "description": "Confirmation that threshold, preference, catalog, or layout changes were saved.",
           "example": {
             "setting": "alert_threshold",
             "product_name": "Milk",
@@ -523,21 +572,21 @@
       "data": [
         {
           "name": "item_image",
-          "description": "Camera frame of a shelf. In this project, the simulator generates it as a ground-truth list of items, with configurable occlusion and noise.",
+          "description": "PNG image of a fridge row. In this project, the simulator sends the mock recognition model's sample image for the row's product.",
           "example": {
-            "camera_id": "CAM-SHELF-2",
+            "row_id": 4,
             "captured_at": "2026-11-27T14:04:58.120Z",
-            "resolution": "1280x720",
-            "format": "jpeg"
+            "format": "png",
+            "file": "row-4.png"
           }
         },
         {
           "name": "shelf_weight_reading",
-          "description": "Total weight on a shelf from its load sensor. In this project, the simulator generates it with configurable sensor noise.",
+          "description": "Weight on a row's scale, in grams. In this project, the simulator works it out from the items in the row, with optional sensor noise.",
           "example": {
-            "sensor_id": "WS-SHELF-2",
+            "row_id": 4,
             "measured_at": "2026-11-27T14:04:58.300Z",
-            "grams": 3120
+            "weight_g": 13600
           }
         }
       ]

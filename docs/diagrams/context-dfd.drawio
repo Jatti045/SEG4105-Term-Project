@@ -25,7 +25,7 @@
         <mxCell id="ent-E4" value="Physical Refrigerator Contents" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
           <mxGeometry as="geometry" x="700" y="40" width="160" height="60" />
         </mxCell>
-        <mxCell id="flow-F1" value="Item details, expiry dates, inventory&lt;br&gt;corrections, inventory queries, waste&lt;br&gt;entries" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.3000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3235;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-E1" target="proc-0">
+        <mxCell id="flow-F1" value="Item details, expiry dates, inventory&lt;br&gt;corrections, inventory queries, row setups,&lt;br&gt;waste entries" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.3000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3235;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-E1" target="proc-0">
           <mxGeometry as="geometry" relative="1" x="-0.4315">
             <Array as="points">
               <mxPoint x="420" y="58" />
@@ -57,12 +57,12 @@
             <mxPoint x="0.0" y="18.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="flow-F5" value="Alert thresholds, notification&lt;br&gt;preferences, report requests,&lt;br&gt;alert clearances, user accounts" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.0000;exitY=0.7000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6765;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-E3" target="proc-0">
+        <mxCell id="flow-F5" value="Alert thresholds, notification&lt;br&gt;preferences, report requests, alert&lt;br&gt;clearances, user accounts, product&lt;br&gt;details, fridge layout" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.0000;exitY=0.7000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6765;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-E3" target="proc-0">
           <mxGeometry as="geometry" relative="1" x="-0.4005">
             <Array as="points">
               <mxPoint x="480" y="482" />
             </Array>
-            <mxPoint x="0.0" y="-25.0" as="offset" />
+            <mxPoint x="0.0" y="-32.0" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="flow-F6" value="Inventory reports, usage reports,&lt;br&gt;alerts, settings confirmation" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="proc-0" target="ent-E3">

@@ -1,6 +1,6 @@
 # Data Dictionary
 
-Smart Inventory Fridge · 0.1-draft. Generated from [diagrams/erd.json](diagrams/erd.json) by `diagrams/build_data_dictionary.py`. Edit the JSON file, not this page.
+Smart Inventory Fridge · 1.0. Generated from [diagrams/erd.json](diagrams/erd.json) by `diagrams/build_data_dictionary.py`. Edit the JSON file, not this page.
 
 Each entity belongs to one Level-0 data store, so its tables can be traced back to the data flow diagram.
 

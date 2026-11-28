@@ -1,7 +1,7 @@
 {
   "diagram": "Entity Relationship Diagram",
   "notation": "UML class diagram",
-  "version": "0.1-draft",
+  "version": "1.0",
   "notes": [
     "Each entity names the Level-0 data store it belongs to (level0-dfd.json). The diagram shows this as a stereotype.",
     "Attribute flags: pk = primary key, fk = foreign key (Entity.attribute), nullable = optional, shown as [0..1].",

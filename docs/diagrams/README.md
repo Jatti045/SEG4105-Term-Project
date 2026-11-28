@@ -7,7 +7,10 @@ Each diagram is defined in a JSON file, which is the source of truth. That file 
 | Diagram | Source | Editable | Image |
 |---|---|---|---|
 | Context | [context-dfd.json](context-dfd.json) | [context-dfd.drawio](context-dfd.drawio) | [context-dfd.png](context-dfd.png) |
-| Level-0 (draft) | [level0-dfd.json](level0-dfd.json) | [level0-dfd.drawio](level0-dfd.drawio) | [level0-dfd.png](level0-dfd.png) |
+| Level-0 | [level0-dfd.json](level0-dfd.json) | [level0-dfd.drawio](level0-dfd.drawio) | [level0-dfd.png](level0-dfd.png) |
+| Entity relationship | [erd.json](erd.json) | [erd.drawio](erd.drawio) | [erd.png](erd.png) |
+
+Each diagram matches the built system: the context diagram is version 3.0, and the Level-0 diagram and ERD are version 1.0. Design decisions that changed them are recorded in [../decisions/](../decisions/).
 
 ## Regenerate
 
@@ -25,7 +28,12 @@ The script uses only the Python standard library. If you move things by hand in 
 
 ![Context data flow diagram](context-dfd.png)
 
-Version 2.0 adds one change from Deliverable 1: the **Physical Refrigerator Contents** external entity (E4) and its data flow F7, "Item images, shelf weight readings". The cameras and sensors are inside the system boundary, so the items they observe must be shown as an external source. Without it, on-device capture has no input.
+Changes from Deliverable 1:
+
+- **Physical Refrigerator Contents** (E4) and its flow F7, "Item images, shelf weight readings", were added in version 2.0. The cameras and scales are inside the system boundary, so the items they observe must be shown as an external source. Each row sends a PNG image and a weight, with no item counts ([ADR-001](../decisions/ADR-001-cloud-image-recognition.md)).
+- **F1** adds row setups: kitchen staff choose which product each fridge row holds, on the fridge, from the product catalog ([ADR-003](../decisions/ADR-003-row-setup-on-the-fridge.md)).
+- **F5** adds product details and fridge layout: the manager maintains the product catalog and places fridges on the kitchen floor plan.
+- **F6** alerts include stock mismatches, raised when a row's weight doesn't match its listed items.
 
 ## Level-0 diagram
 
@@ -35,7 +43,14 @@ The Level-0 diagram takes its external entities from the context diagram. Each e
 
 The header band of each process shows where it runs: **Fridge device** (simulated edge hardware) or **Cloud**.
 
-## Entity relationship diagram (draft)
+Version 1.0 matches the built system:
+
+- **1.0** takes each row's setup from staff, using the product catalog it pulls from D2 (F1c, I18), and sends the setup with every reading (I2).
+- **2.0** counts items from each row's weight using its configured product (read from D2, I3), and checks the image against the setup.
+- **3.0** raises expiry, low-stock, and stock mismatch alerts after every reading, throw-out, and settings change.
+- **6.0**, now "Manage Settings, Catalog, and Layout", also maintains the product catalog (I19) and the kitchen layout of fridges (I20).
+
+## Entity relationship diagram
 
 ![Entity relationship diagram](erd.png)
 
@@ -48,3 +63,5 @@ python build_data_dictionary.py
 ```
 
 The last command generates the [data dictionary](../data-dictionary.md) from the same JSON file. It also checks that every foreign key points to an existing attribute.
+
+The database schema in [db/init/01_schema.sql](../../db/init/01_schema.sql) implements the ERD, adding the constraints the data dictionary describes: allowed values, one active alert of each kind per row, item, or product, and a unique recognition label per product.

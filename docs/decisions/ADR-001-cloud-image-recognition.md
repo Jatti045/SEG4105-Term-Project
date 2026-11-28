@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-27
 - **Amended:** 2026-11-27: rows send an image and a weight only; the backend works out the item count.
+- **Amended by:** [ADR-003](ADR-003-row-setup-on-the-fridge.md): each row's product now comes from the fridge's row setup, and image recognition checks it.
 - **Supersedes:** Deliverable 1, section 1.11 requirement: "Perform initial processing of camera and sensor data on the refrigerator device before transmitting the data to the cloud."
 
 ## Context
@@ -17,7 +18,7 @@ The fridge sends raw readings for each row straight to the backend:
 - weight reading, in grams
 - a PNG image of the row
 
-The backend runs image recognition and all other processing. It identifies the product from the image and estimates the item count from the weight, using the product's unit weight.
+The backend runs image recognition and all other processing. It identifies the product from the image and estimates the item count from the weight, using the product's unit weight. (Since ADR-003, the product comes from the row's setup, and the image checks it.)
 
 ## Consequences
 

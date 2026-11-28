@@ -1,50 +1,51 @@
 {
   "diagram": "Level-0 Data Flow Diagram",
   "notation": "Gane-Sarson",
-  "version": "0.3-draft",
+  "version": "1.0",
   "parent_diagram": "context-dfd.json",
   "notes": [
     "External entities are inherited from the parent context diagram.",
     "Each external flow names the context flow it comes from in \"parent\". F1a and F1b together are F1, and so on. In \"data\", it lists the parent's data elements that it carries. build_drawio.py checks that every element of every context flow appears exactly once.",
-    "Internal flows (I2-I12) run between processes and data stores, so they do not appear on the context diagram.",
-    "v0.2 follows ADR-001: the fridge sends raw readings, and the backend runs image recognition. It also follows ADR-002: no offline buffering, so the Device Event Buffer store and flow I1 are removed. Stores are renumbered from D1."
+    "Internal flows (I2-I20) run between processes and data stores, so they do not appear on the context diagram.",
+    "v0.2 follows ADR-001: the fridge sends raw readings, and the backend runs image recognition. It also follows ADR-002: no offline buffering, so the Device Event Buffer store and flow I1 are removed. Stores are renumbered from D1.",
+    "v1.0 follows ADR-003: staff set up each fridge's rows from the product catalog (F1c, I18), and the setup travels with the readings (I2). The manager maintains the catalog and the kitchen layout of fridges (I19, I20). Process 3.0 also raises stock mismatch alerts."
   ],
   "processes": [
     {
       "id": "1.0",
       "name": "Capture and Send Readings",
       "location": "Fridge device",
-      "description": "When the door closes, weighs every row, takes a PNG image of each row, and sends the complete snapshot to the backend. No processing on the device (ADR-001) and no local buffering (ADR-002). In this project, a simulator supplies the sensor and camera input, with realistic latency and error rates."
+      "description": "Staff set up which product each row holds, from the product catalog. When the door closes, the fridge weighs every row, takes a PNG image of each row, and sends its row setup and the complete snapshot to the backend. No processing on the device (ADR-001) and no local buffering (ADR-002). In this project, the fridge simulator page plays the fridge."
     },
     {
       "id": "2.0",
       "name": "Recognize Items and Update Inventory",
       "location": "Cloud",
-      "description": "Runs image recognition on the shelf images and checks the result against the row readings. Matches items to the product catalog, adds and removes stock items, and logs items that were thrown out. Also applies corrections, item details, and waste entries from staff."
+      "description": "Applies the row setup, then estimates each row's item count from its weight and the configured product's unit weight. Adds and removes stock items to match, soonest expiry first, and logs expired items that leave the fridge as waste. Checks each image against the row's setup with the recognition model (a mock in this project) and reports disagreements. Also logs items staff throw out."
     },
     {
       "id": "3.0",
       "name": "Manage Expiry and Stock Alerts",
       "location": "Cloud",
-      "description": "Compares stock quantities and expiry dates against configured thresholds. Raises expiry warnings and low-stock notifications, saves them, and delivers them to the configured recipients. Does not raise an alert again while the same one is still active. Clears an alert when the manager clears it."
+      "description": "Compares stock quantities and expiry dates against configured thresholds, and each row's weight against its listed items. Raises expiry, low-stock, and stock mismatch alerts, saves them, and delivers them to the configured recipients. Runs after every reading, throw-out, and settings change, and when the dashboard shows alerts. Does not raise an alert that is already active."
     },
     {
       "id": "4.0",
       "name": "Answer Inventory Queries",
       "location": "Cloud",
-      "description": "Serves the dashboard: current inventory for kitchen staff, and stock levels and usage information for purchasing staff."
+      "description": "Serves the dashboard: current stock by product and item, the floor plan with each fridge's rows and an item search, and stock levels and usage information for purchasing staff."
     },
     {
       "id": "5.0",
       "name": "Generate Reports",
       "location": "Cloud",
-      "description": "Builds inventory and usage reports on request."
+      "description": "Builds stock reports for a day, week, month, or year: stock at the start and end, items added, used, and thrown out, and the waste rate."
     },
     {
       "id": "6.0",
-      "name": "Manage Users and Alert Settings",
+      "name": "Manage Settings, Catalog, and Layout",
       "location": "Cloud",
-      "description": "Validates and saves user accounts, alert thresholds, and notification preferences, then confirms the change."
+      "description": "Validates and saves user accounts, alert thresholds, notification preferences, products in the catalog, and the kitchen layout of fridges, then confirms the change."
     },
     {
       "id": "7.0",
@@ -58,13 +59,13 @@
       "id": "D1",
       "name": "Inventory",
       "location": "Cloud",
-      "description": "Current stock items: product, row, entry date, expiry date, and status."
+      "description": "Fridges and their place on the floor plan, rows with the product each is set up for and its latest reading, and current stock items: product, row, entry date, expiry date, and status."
     },
     {
       "id": "D2",
       "name": "Product Catalog",
       "location": "Cloud",
-      "description": "Known products: name, category, unit, typical shelf life, and recognition label."
+      "description": "Known products: name, category, unit, weights, typical shelf life, recognition label, icon, and whether the product is still in the catalog."
     },
     {
       "id": "D3",
@@ -82,7 +83,7 @@
       "id": "D5",
       "name": "Alerts",
       "location": "Cloud",
-      "description": "Every alert raised, with type, product, and status. An alert stays active until the manager clears it."
+      "description": "Every alert raised (expiry, low stock, or stock mismatch), with type, product, and status. An alert stays active until the manager clears it."
     },
     {
       "id": "D6",
@@ -124,6 +125,16 @@
       "label": "Inventory queries",
       "data": [
         "inventory_query"
+      ]
+    },
+    {
+      "id": "F1c",
+      "parent": "F1",
+      "from": "E1",
+      "to": "1.0",
+      "label": "Row setups",
+      "data": [
+        "row_setup"
       ]
     },
     {
@@ -175,11 +186,13 @@
       "parent": "F5",
       "from": "E3",
       "to": "6.0",
-      "label": "Alert thresholds, notification preferences, user accounts",
+      "label": "Alert thresholds, notification preferences, user accounts, product details, fridge layout",
       "data": [
         "alert_threshold",
         "notification_preferences",
-        "user_account"
+        "user_account",
+        "product_details",
+        "fridge_layout"
       ]
     },
     {
@@ -237,31 +250,37 @@
       "id": "I2",
       "from": "1.0",
       "to": "2.0",
-      "label": "Row readings and shelf images",
-      "description": "The fridge-to-backend message, sent over TLS. It carries a full snapshot of every row, not only what changed, so the first message after an outage brings the backend up to date (ADR-002). Timestamps let end-to-end latency be measured against the 60-second requirement.",
+      "label": "Row setups, weights, and row images",
+      "description": "The fridge-to-backend messages, sent over HTTPS. First the row setup (PUT /api/fridges/{id}/configuration), then the reading (POST /api/fridges/{id}/readings): a weight and a PNG image for every row. Each reading is a full snapshot, not only what changed, so the first one after an outage brings the backend up to date (ADR-002).",
       "example": {
-        "schema_version": 1,
-        "fridge_id": "FRIDGE-01",
-        "captured_at": "2026-11-27T14:04:58.120Z",
-        "sent_at": "2026-11-27T14:04:58.400Z",
-        "rows": [
-          {
-            "row_id": "R3",
-            "item_id": "milk_2l",
-            "weight_g": 6240,
-            "item_count": 3,
-            "image": "FRIDGE-01-R3-20261127T140458.jpg"
-          }
-        ]
+        "setup": {
+          "rows": [
+            {
+              "row_id": 4,
+              "product_id": 3
+            }
+          ]
+        },
+        "reading": {
+          "taken_at": "2026-11-27T14:04:58.120Z",
+          "rows": [
+            {
+              "row_id": 4,
+              "weight_g": 13600
+            }
+          ]
+        },
+        "images": {
+          "image_4": "row-4.png"
+        }
       }
     },
     {
       "id": "I3",
-      "from": "2.0",
-      "to": "D2",
-      "bidirectional": true,
+      "from": "D2",
+      "to": "2.0",
       "label": "Product details",
-      "description": "Looks up the product for each detected label. Adds new products when staff provide details for an unrecognised item."
+      "description": "Each row's product: unit and package weights to count items, shelf life to set expiry dates, and recognition label to check the image."
     },
     {
       "id": "I4",
@@ -275,7 +294,7 @@
       "from": "2.0",
       "to": "D1",
       "label": "Stock item updates",
-      "description": "Adds new stock items, and marks items consumed, wasted, or removed."
+      "description": "Saves each row's product from the setup and its latest reading, adds new stock items, and marks items consumed, wasted, or removed."
     },
     {
       "id": "I6",
@@ -309,8 +328,8 @@
       "id": "I10",
       "from": "D1",
       "to": "3.0",
-      "label": "Stock and expiry data",
-      "description": "Quantities and expiry dates to evaluate against thresholds."
+      "label": "Stock, expiry, and row data",
+      "description": "Quantities and expiry dates to evaluate against thresholds, and each row's latest weight for the weight check."
     },
     {
       "id": "I11",
@@ -361,6 +380,28 @@
       "to": "D4",
       "label": "Daily stock snapshots",
       "description": "One row per product per day with the end-of-day quantity."
+    },
+    {
+      "id": "I18",
+      "from": "D2",
+      "to": "1.0",
+      "label": "Product catalog",
+      "description": "Products in the catalog, offered on the fridge when staff set up its rows (GET /api/products)."
+    },
+    {
+      "id": "I19",
+      "from": "6.0",
+      "to": "D2",
+      "bidirectional": true,
+      "label": "Catalog changes",
+      "description": "Products added, edited, removed (archived), or restored, with their icons. Reads the catalog to show it."
+    },
+    {
+      "id": "I20",
+      "from": "6.0",
+      "to": "D1",
+      "label": "Fridge layout",
+      "description": "Fridges added, renamed, or moved on the kitchen floor plan, with their shelves of rows."
     }
   ],
   "layout": {
@@ -598,7 +639,7 @@
         ],
         "label_segment": 0,
         "label_side": "above",
-        "label_wrap": 30
+        "label_wrap": 44
       },
       "F5b": {
         "path": [
@@ -697,21 +738,21 @@
         ],
         "label_segment": 0,
         "label_side": "above",
-        "label_wrap": 16
+        "label_wrap": 14
       },
       "I3": {
         "path": [
           [
             380,
-            220
+            166
           ],
           [
             380,
-            166
+            220
           ]
         ],
         "label_segment": 0,
-        "label_side": "left"
+        "label_side": "right"
       },
       "I4": {
         "path": [
@@ -909,7 +950,7 @@
         ],
         "label_segment": 1,
         "label_side": "above",
-        "label_t": 0.35
+        "label_t": 0.15
       },
       "I16": {
         "path": [
@@ -948,6 +989,99 @@
         "label_segment": 0,
         "label_side": "left",
         "label_wrap": 12
+      },
+      "F1c": {
+        "path": [
+          [
+            620,
+            100
+          ],
+          [
+            620,
+            110
+          ],
+          [
+            170,
+            110
+          ],
+          [
+            170,
+            220
+          ]
+        ],
+        "label_segment": 1,
+        "label_side": "above",
+        "label_t": 0.75
+      },
+      "I18": {
+        "path": [
+          [
+            240,
+            152
+          ],
+          [
+            205,
+            152
+          ],
+          [
+            205,
+            220
+          ]
+        ],
+        "label_segment": 1,
+        "label_side": "right",
+        "label_wrap": 10
+      },
+      "I19": {
+        "path": [
+          [
+            1580,
+            660
+          ],
+          [
+            1620,
+            660
+          ],
+          [
+            1620,
+            20
+          ],
+          [
+            330,
+            20
+          ],
+          [
+            330,
+            130
+          ]
+        ],
+        "label_segment": 1,
+        "label_side": "right",
+        "label_wrap": 12,
+        "label_t": 0.55
+      },
+      "I20": {
+        "path": [
+          [
+            1400,
+            640
+          ],
+          [
+            1400,
+            520
+          ],
+          [
+            1150,
+            520
+          ],
+          [
+            1150,
+            476
+          ]
+        ],
+        "label_segment": 1,
+        "label_side": "above",
+        "label_t": 0.2
       }
     }
   }
