@@ -1,0 +1,102 @@
+{
+  "diagram": "Data Pipeline Diagram",
+  "version": "1.0",
+  "notes": [
+    "Prescribes how fridge data must move through the system, from the fridge to the manager dashboard. It names stages and data, not code.",
+    "The pipeline is schema-on-write (ETL): each reading is validated and transformed before it is stored, and stages 2-6 are applied as one transaction per reading.",
+    "Data stores use the Level-0 IDs and names (D1-D5). D6 Users is left out because no reading touches it.",
+    "In the prototype, a simulator plays the fridge."
+  ],
+  "sources": [
+    {
+      "id": "FRIDGE",
+      "name": "Smart fridge (simulated)",
+      "detail": "Weighs and photographs every row when the door closes"
+    }
+  ],
+  "sinks": [
+    {
+      "id": "DASH",
+      "name": "Manager dashboard",
+      "detail": "Shows stock, history, and alerts; manages the catalog, alert rules, and fridge layout"
+    }
+  ],
+  "groups": [
+    {"id": "API", "name": "Backend service · each reading is processed as one transaction"},
+    {"id": "DB", "name": "Database"}
+  ],
+  "stages": [
+    {"id": "1", "name": "Ingest", "detail": "Receive the snapshot: a weight and an image for every row."},
+    {"id": "2", "name": "Validate", "detail": "Reject readings from unknown fridges or rows, and readings older than the last one."},
+    {"id": "3", "name": "Recognize", "detail": "Identify each row's product from its image. Flag any mismatch with the row setup."},
+    {"id": "4", "name": "Transform", "detail": "Estimate item counts from weight. Add new items with expiry dates, or remove the soonest-expiring first.", "highlight": true},
+    {"id": "5", "name": "Load", "detail": "Save stock changes, waste, and row status. Apply every row or none."},
+    {"id": "6", "name": "Alert", "detail": "Check expiry dates, low stock, and weight mismatches. Raise alerts."}
+  ],
+  "data_stores": [
+    {"id": "D1", "name": "Inventory", "contents": "fridges, rows, stock items"},
+    {"id": "D2", "name": "Product Catalog", "contents": "products, weights, shelf life"},
+    {"id": "D3", "name": "Alert Settings", "contents": "thresholds"},
+    {"id": "D4", "name": "Stock History", "contents": "waste, daily stock"},
+    {"id": "D5", "name": "Alerts"}
+  ],
+  "flows": [
+    {"id": "P1", "from": "FRIDGE", "to": "1", "label": "Reading snapshot"},
+    {"id": "P2", "from": "1", "to": "2"},
+    {"id": "P3", "from": "2", "to": "3"},
+    {"id": "P4", "from": "3", "to": "4"},
+    {"id": "P5", "from": "4", "to": "5"},
+    {"id": "P6", "from": "5", "to": "6"},
+    {"id": "P7", "from": "D1", "to": "2", "label": "Fridge rows, listed items, last reading"},
+    {"id": "P8", "from": "D2", "to": "3", "label": "Product labels"},
+    {"id": "P9", "from": "D2", "to": "4", "label": "Unit weight, shelf life"},
+    {"id": "P10", "from": "5", "to": "D1", "label": "Stock items, row status"},
+    {"id": "P11", "from": "5", "to": "D4", "label": "Waste records"},
+    {"id": "P12", "from": "D1", "to": "6", "label": "Stock levels, expiry dates"},
+    {"id": "P13", "from": "D3", "to": "6", "label": "Thresholds"},
+    {"id": "P14", "from": "6", "to": "D5", "label": "Alerts"},
+    {"id": "P15", "from": "FRIDGE", "to": "D1", "label": "Row setup"},
+    {"id": "P16", "from": "D2", "to": "FRIDGE", "label": "Product catalog"},
+    {"id": "P17", "from": "DB", "to": "DASH", "label": "Stock, history, alerts"},
+    {"id": "P18", "from": "DASH", "to": "DB", "label": "Catalog, alert rules, fridge layout, thrown-out items"}
+  ],
+  "layout": {
+    "nodes": {
+      "API": {"x": 310, "y": 150, "w": 1320, "h": 195},
+      "DB": {"x": 520, "y": 410, "w": 1370, "h": 210},
+      "FRIDGE": {"x": 40, "y": 195, "w": 180, "h": 130},
+      "1": {"x": 330, "y": 195, "w": 180, "h": 130},
+      "2": {"x": 550, "y": 195, "w": 180, "h": 130},
+      "3": {"x": 770, "y": 195, "w": 180, "h": 130},
+      "4": {"x": 990, "y": 195, "w": 180, "h": 130},
+      "5": {"x": 1210, "y": 195, "w": 180, "h": 130},
+      "6": {"x": 1430, "y": 195, "w": 180, "h": 130},
+      "D2": {"x": 820, "y": 440, "w": 260, "h": 44},
+      "D4": {"x": 1250, "y": 440, "w": 170, "h": 44},
+      "D3": {"x": 1520, "y": 440, "w": 180, "h": 44},
+      "D5": {"x": 1730, "y": 440, "w": 140, "h": 44},
+      "D1": {"x": 540, "y": 560, "w": 960, "h": 40},
+      "DASH": {"x": 740, "y": 690, "w": 400, "h": 80}
+    },
+    "flows": {
+      "P1": {"path": [[220, 260], [330, 260]], "label_segment": 0, "label_side": "above", "label_wrap": 9},
+      "P2": {"path": [[510, 260], [550, 260]]},
+      "P3": {"path": [[730, 260], [770, 260]]},
+      "P4": {"path": [[950, 260], [990, 260]]},
+      "P5": {"path": [[1170, 260], [1210, 260]]},
+      "P6": {"path": [[1390, 260], [1430, 260]]},
+      "P7": {"path": [[640, 560], [640, 325]], "label_segment": 0, "label_side": "right", "label_t": 0.77, "label_wrap": 18},
+      "P8": {"path": [[880, 440], [880, 325]], "label_segment": 0, "label_side": "right", "label_wrap": 10},
+      "P9": {"path": [[1030, 440], [1030, 325]], "label_segment": 0, "label_side": "right", "label_wrap": 12},
+      "P10": {"path": [[1230, 325], [1230, 560]], "label_segment": 0, "label_side": "left", "label_t": 0.6, "label_wrap": 12},
+      "P11": {"path": [[1360, 325], [1360, 440]], "label_segment": 0, "label_side": "right", "label_t": 0.35, "label_wrap": 8},
+      "P12": {"path": [[1480, 560], [1480, 325]], "label_segment": 0, "label_side": "right", "label_t": 0.81, "label_wrap": 13},
+      "P13": {"path": [[1595, 440], [1595, 325]], "label_segment": 0, "label_side": "right"},
+      "P14": {"path": [[1610, 260], [1800, 260], [1800, 440]], "label_segment": 0, "label_side": "above"},
+      "P15": {"path": [[100, 325], [100, 580], [540, 580]], "label_segment": 1, "label_side": "above"},
+      "P16": {"path": [[820, 462], [180, 462], [180, 325]], "label_segment": 0, "label_side": "above", "label_t": 0.75},
+      "P17": {"path": [[890, 620], [890, 690]], "label_segment": 0, "label_side": "left", "label_wrap": 14},
+      "P18": {"path": [[990, 690], [990, 620]], "label_segment": 0, "label_side": "right", "label_wrap": 22}
+    }
+  }
+}

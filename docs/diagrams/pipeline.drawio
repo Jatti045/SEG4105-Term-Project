@@ -1,0 +1,159 @@
+<mxfile host="build_pipeline.py">
+  <diagram id="pipeline" name="Data Pipeline Diagram">
+    <mxGraphModel grid="1" gridSize="10" guides="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="group-API" value="Backend service · each reading is processed as one transaction" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="310" y="150" width="1320" height="195" />
+        </mxCell>
+        <mxCell id="group-DB" value="Database" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;dashed=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontSize=12;fontStyle=1;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="520" y="410" width="1370" height="210" />
+        </mxCell>
+        <mxCell id="ent-FRIDGE" value="&lt;b&gt;Smart fridge (simulated)&lt;/b&gt;&lt;br&gt;Weighs and photographs every row when the door closes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="40" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="ent-DASH" value="&lt;b&gt;Manager dashboard&lt;/b&gt;&lt;br&gt;Shows stock, history, and alerts; manages the catalog, alert rules, and fridge layout" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="740" y="690" width="400" height="80" />
+        </mxCell>
+        <mxCell id="stage-1" value="&lt;b&gt;1 · Ingest&lt;/b&gt;&lt;br&gt;Receive the snapshot: a weight and an image for every row." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="330" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="stage-2" value="&lt;b&gt;2 · Validate&lt;/b&gt;&lt;br&gt;Reject readings from unknown fridges or rows, and readings older than the last one." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="550" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="stage-3" value="&lt;b&gt;3 · Recognize&lt;/b&gt;&lt;br&gt;Identify each row's product from its image. Flag any mismatch with the row setup." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="770" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="stage-4" value="&lt;b&gt;4 · Transform&lt;/b&gt;&lt;br&gt;Estimate item counts from weight. Add new items with expiry dates, or remove the soonest-expiring first." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;strokeWidth=3;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="990" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="stage-5" value="&lt;b&gt;5 · Load&lt;/b&gt;&lt;br&gt;Save stock changes, waste, and row status. Apply every row or none." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1210" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="stage-6" value="&lt;b&gt;6 · Alert&lt;/b&gt;&lt;br&gt;Check expiry dates, low stock, and weight mismatches. Raise alerts." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F7EBA1;strokeColor=#000000;fontSize=11;spacing=8;fontFamily=Helvetica;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1430" y="195" width="180" height="130" />
+        </mxCell>
+        <mxCell id="store-D1" value="Inventory: &lt;i&gt;fridges, rows, stock items&lt;/i&gt;" style="shape=partialRectangle;top=1;left=1;bottom=1;right=0;html=1;whiteSpace=wrap;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;spacingLeft=40;container=1;collapsible=0;recursiveResize=0;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="540" y="560" width="960" height="40" />
+        </mxCell>
+        <mxCell id="store-D1-id" value="D1" style="connectable=0;html=1;whiteSpace=wrap;strokeColor=#000000;fontFamily=Helvetica;fontColor=#000000;shape=partialRectangle;top=0;left=0;bottom=0;right=1;fillColor=#D3D3D3;fontSize=11;" parent="store-D1" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="34" height="40" />
+        </mxCell>
+        <mxCell id="store-D2" value="Product Catalog: &lt;i&gt;products, weights, shelf life&lt;/i&gt;" style="shape=partialRectangle;top=1;left=1;bottom=1;right=0;html=1;whiteSpace=wrap;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;spacingLeft=40;container=1;collapsible=0;recursiveResize=0;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="820" y="440" width="260" height="44" />
+        </mxCell>
+        <mxCell id="store-D2-id" value="D2" style="connectable=0;html=1;whiteSpace=wrap;strokeColor=#000000;fontFamily=Helvetica;fontColor=#000000;shape=partialRectangle;top=0;left=0;bottom=0;right=1;fillColor=#D3D3D3;fontSize=11;" parent="store-D2" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="34" height="44" />
+        </mxCell>
+        <mxCell id="store-D3" value="Alert Settings: &lt;i&gt;thresholds&lt;/i&gt;" style="shape=partialRectangle;top=1;left=1;bottom=1;right=0;html=1;whiteSpace=wrap;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;spacingLeft=40;container=1;collapsible=0;recursiveResize=0;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1520" y="440" width="180" height="44" />
+        </mxCell>
+        <mxCell id="store-D3-id" value="D3" style="connectable=0;html=1;whiteSpace=wrap;strokeColor=#000000;fontFamily=Helvetica;fontColor=#000000;shape=partialRectangle;top=0;left=0;bottom=0;right=1;fillColor=#D3D3D3;fontSize=11;" parent="store-D3" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="34" height="44" />
+        </mxCell>
+        <mxCell id="store-D4" value="Stock History: &lt;i&gt;waste, daily stock&lt;/i&gt;" style="shape=partialRectangle;top=1;left=1;bottom=1;right=0;html=1;whiteSpace=wrap;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;spacingLeft=40;container=1;collapsible=0;recursiveResize=0;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1250" y="440" width="170" height="44" />
+        </mxCell>
+        <mxCell id="store-D4-id" value="D4" style="connectable=0;html=1;whiteSpace=wrap;strokeColor=#000000;fontFamily=Helvetica;fontColor=#000000;shape=partialRectangle;top=0;left=0;bottom=0;right=1;fillColor=#D3D3D3;fontSize=11;" parent="store-D4" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="34" height="44" />
+        </mxCell>
+        <mxCell id="store-D5" value="Alerts" style="shape=partialRectangle;top=1;left=1;bottom=1;right=0;html=1;whiteSpace=wrap;fillColor=#F7EBA1;strokeColor=#000000;fontSize=12;fontFamily=Helvetica;fontColor=#000000;spacingLeft=40;container=1;collapsible=0;recursiveResize=0;" parent="1" vertex="1">
+          <mxGeometry as="geometry" x="1730" y="440" width="140" height="44" />
+        </mxCell>
+        <mxCell id="store-D5-id" value="D5" style="connectable=0;html=1;whiteSpace=wrap;strokeColor=#000000;fontFamily=Helvetica;fontColor=#000000;shape=partialRectangle;top=0;left=0;bottom=0;right=1;fillColor=#D3D3D3;fontSize=11;" parent="store-D5" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="34" height="44" />
+        </mxCell>
+        <mxCell id="flow-P1" value="Reading&lt;br&gt;snapshot" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-FRIDGE" target="stage-1">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P2" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-1" target="stage-2">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="flow-P3" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-2" target="stage-3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="flow-P4" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-3" target="stage-4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="flow-P5" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-4" target="stage-5">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="flow-P6" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-5" target="stage-6">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="flow-P7" value="Fridge rows,&lt;br&gt;listed items, last&lt;br&gt;reading" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.1042;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D1" target="stage-2">
+          <mxGeometry as="geometry" relative="1" x="0.5400">
+            <mxPoint x="62.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P8" value="Product&lt;br&gt;labels" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.2308;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6111;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D2" target="stage-3">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="29.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P9" value="Unit weight,&lt;br&gt;shelf life" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.8077;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2222;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D2" target="stage-4">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="44.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P10" value="Stock items,&lt;br&gt;row status" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.1111;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7188;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-5" target="store-D1">
+          <mxGeometry as="geometry" relative="1" x="0.2000">
+            <mxPoint x="-44.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P11" value="Waste&lt;br&gt;records" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.8333;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6471;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-5" target="store-D4">
+          <mxGeometry as="geometry" relative="1" x="-0.3000">
+            <mxPoint x="29.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P12" value="Stock levels,&lt;br&gt;expiry dates" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.9792;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2778;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D1" target="stage-6">
+          <mxGeometry as="geometry" relative="1" x="0.6200">
+            <mxPoint x="47.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P13" value="Thresholds" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.4167;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9167;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D3" target="stage-6">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="38.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P14" value="Alerts" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="stage-6" target="store-D5">
+          <mxGeometry as="geometry" relative="1" x="-0.4865">
+            <Array as="points">
+              <mxPoint x="1800" y="260" />
+            </Array>
+            <mxPoint x="0.0" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P15" value="Row setup" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.3333;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-FRIDGE" target="store-D1">
+          <mxGeometry as="geometry" relative="1" x="0.3669">
+            <Array as="points">
+              <mxPoint x="100" y="580" />
+            </Array>
+            <mxPoint x="0.0" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P16" value="Product catalog" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7778;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="store-D2" target="ent-FRIDGE">
+          <mxGeometry as="geometry" relative="1" x="0.2355">
+            <Array as="points">
+              <mxPoint x="180" y="462" />
+            </Array>
+            <mxPoint x="0.0" y="-11.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P17" value="Stock,&lt;br&gt;history,&lt;br&gt;alerts" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.2701;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3750;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="group-DB" target="ent-DASH">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="-32.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow-P18" value="Catalog, alert rules,&lt;br&gt;fridge layout, thrown-&lt;br&gt;out items" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endSize=10;startArrow=none;jumpStyle=arc;jumpSize=10;strokeColor=#000000;fontSize=11;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=none;align=center;exitX=0.6250;exitY=0.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3431;entryY=1.0000;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="ent-DASH" target="group-DB">
+          <mxGeometry as="geometry" relative="1" x="0.0000">
+            <mxPoint x="74.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
