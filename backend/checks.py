@@ -4,7 +4,7 @@ Alerts stay active until a manager clears it (data dictionary), so the checks
 only raise them. Each is safe to run often and at the same time as itself.
 """
 
-from psycopg import Connection
+from db import Db
 
 # Allowance for scale noise, in grams.
 WEIGHT_TOLERANCE_G = 20
@@ -44,7 +44,7 @@ IS_MISMATCH = f"""
 """
 
 
-def check_stock_mismatches(db: Connection) -> int:
+def check_stock_mismatches(db: Db) -> int:
     """Raise a stock_mismatch alert for each row whose reading doesn't match its listed items.
 
     A row isn't flagged again while it has an active mismatch alert, or after
@@ -67,11 +67,11 @@ def check_stock_mismatches(db: Connection) -> int:
         -- Another check running at the same moment may have just raised it.
         ON CONFLICT (row_id) WHERE status = 'active' AND alert_type = 'stock_mismatch'
         DO NOTHING
-        """
+        """  # Only constants are interpolated.  # noqa: S608  # nosec B608
     ).rowcount
 
 
-def check_expiry(db: Connection) -> int:
+def check_expiry(db: Db) -> int:
     """Raise an expiry alert for each in-stock item inside its product's warning window.
 
     Each item gets at most one expiry alert, even after it's cleared.
@@ -94,7 +94,7 @@ def check_expiry(db: Connection) -> int:
     ).rowcount
 
 
-def check_low_stock(db: Connection) -> int:
+def check_low_stock(db: Db) -> int:
     """Raise a low_stock alert for each product at or below its threshold.
 
     A product isn't flagged again while it has an active low-stock alert. Once
@@ -121,7 +121,8 @@ def check_low_stock(db: Connection) -> int:
                 AND a.alert_type = 'low_stock'
                 AND (a.status = 'active'
                      OR a.raised_at >= coalesce(
-                         (SELECT max(x.added_at) FROM stock_items x WHERE x.product_id = t.product_id),
+                         (SELECT max(x.added_at) FROM stock_items x
+                          WHERE x.product_id = t.product_id),
                          '-infinity'))
           )
         ON CONFLICT (product_id) WHERE status = 'active' AND alert_type = 'low_stock'
@@ -130,7 +131,7 @@ def check_low_stock(db: Connection) -> int:
     ).rowcount
 
 
-def run_all_checks(db: Connection) -> dict[str, int]:
+def run_all_checks(db: Db) -> dict[str, int]:
     """Run every check. Returns how many alerts of each type were raised."""
     return {
         "expiry": check_expiry(db),

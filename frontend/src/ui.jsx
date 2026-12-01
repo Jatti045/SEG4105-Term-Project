@@ -20,6 +20,9 @@ export function Modal({ title, onClose, children, wide = false }) {
   }, []);
 
   return (
+    // The backdrop click is a mouse shortcut only: keyboard users close the dialog with Esc
+    // (built into <dialog>) or the × button.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
       className={`dialog${wide ? " wide" : ""}`}

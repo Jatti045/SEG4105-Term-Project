@@ -137,6 +137,8 @@ function ProductForm({ product, categories, onSaved, onCancel }) {
         </div>
         <label className="field">
           <span>Name</span>
+          {/* eslint-disable-next-line jsx-a11y/no-autofocus -- in a modal <dialog>, autofocus picks
+              the first field instead of the × button, as the HTML spec recommends. */}
           <input type="text" value={form.name} onChange={set("name")} maxLength={80} autoFocus />
         </label>
       </div>
@@ -188,7 +190,7 @@ function ProductForm({ product, categories, onSaved, onCancel }) {
       </div>
       <p className="muted small">
         Unit weight is one full, unopened unit including packaging. The fridge uses both weights to
-        count items from a row's weight.
+        count items from a row’s weight.
       </p>
       <label className="field">
         <span>Recognition label</span>

@@ -6,12 +6,11 @@ lookup when login is added; the routes depending on it won't need to change.
 """
 
 from fastapi import Depends, HTTPException, status
-from psycopg import Connection
 
-from db import get_db
+from db import Db, get_db
 
 
-def current_user(db: Connection = Depends(get_db)) -> dict:
+def current_user(db: Db = Depends(get_db)) -> dict:
     user = db.execute(
         """
         SELECT user_id, name, email, role

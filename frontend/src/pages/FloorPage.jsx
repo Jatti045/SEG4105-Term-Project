@@ -376,12 +376,12 @@ function FloorPlan({ fridges, positions, editing, selectedId, matches, onOpen, o
   );
 }
 
-// Rename the fridge selected in the kitchen editor.
+// Rename the fridge selected in the kitchen editor. The parent keys it on the
+// fridge and its name, so it starts fresh when either changes.
 function FridgeEditor({ fridge, onSaved }) {
   const [name, setName] = useState(fridge.name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  useEffect(() => setName(fridge.name), [fridge.fridge_id, fridge.name]);
 
   const trimmed = name.trim();
   const changed = trimmed !== fridge.name;
@@ -560,19 +560,21 @@ function CabinetRow({ row, focus }) {
     .join(" ");
 
   return (
-    <article
-      className={classes}
-      tabIndex={alerts.length ? 0 : undefined}
-      aria-describedby={alerts.length ? popupId : undefined}
-    >
+    <article className={classes}>
       <header>
         <span className="cabinet-row-label">{positionOf(row)}</span>
         <span className="cabinet-row-product">
           {row.product ?? "Unassigned"}
           {alerts.length > 0 && (
-            <span className={`row-alert-count ${worstKind(alerts)}`} aria-hidden="true">
+            // Focusing the count shows the alerts popup to keyboard users.
+            <button
+              type="button"
+              className={`row-alert-count ${worstKind(alerts)}`}
+              aria-label={plural(alerts.length, "alert")}
+              aria-describedby={popupId}
+            >
               {alerts.length}
-            </span>
+            </button>
           )}
         </span>
       </header>
@@ -721,7 +723,7 @@ export default function FloorPage({ params = {} }) {
       />
     ) : (
       <p className="error">
-        That fridge doesn't exist. <a href="#/floor">Back to the floor plan</a>
+        That fridge doesn’t exist. <a href="#/floor">Back to the floor plan</a>
       </p>
     );
   }
@@ -761,8 +763,11 @@ function MapView({ data, reload, query, setQuery, startEditing }) {
   const [saveError, setSaveError] = useState(null);
   const [adding, setAdding] = useState(false);
 
-  // Forget pending positions once the server has them.
-  useEffect(() => {
+  // Forget pending positions once the server has them. Done while rendering,
+  // when new data arrives, rather than in an effect that would render twice.
+  const [seenData, setSeenData] = useState(data);
+  if (data !== seenData) {
+    setSeenData(data);
     setPending((old) => {
       const next = { ...old };
       for (const f of data.fridges) {
@@ -771,7 +776,7 @@ function MapView({ data, reload, query, setQuery, startEditing }) {
       }
       return next;
     });
-  }, [data]);
+  }
 
   const results = useMemo(() => search(query, data.fridges, data.products), [query, data]);
   const matches = new Set(results.filter((r) => r.fridge).map((r) => r.fridge.fridge_id));
@@ -896,7 +901,11 @@ function MapView({ data, reload, query, setQuery, startEditing }) {
             {selected ? (
               <>
                 <h2>{selected.name}</h2>
-                <FridgeEditor fridge={selected} onSaved={saved} />
+                <FridgeEditor
+                  key={`${selected.fridge_id}:${selected.name}`}
+                  fridge={selected}
+                  onSaved={saved}
+                />
               </>
             ) : (
               <p className="muted">Select a fridge to rename it.</p>

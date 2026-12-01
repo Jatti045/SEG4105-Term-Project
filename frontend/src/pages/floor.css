@@ -642,7 +642,7 @@ button.result:focus-visible {
   border-left-color: var(--mismatch-fg);
 }
 
-.cabinet-row:focus-visible {
+.cabinet-row:has(.row-alert-count:focus-visible) {
   outline: 2px solid var(--green);
   outline-offset: 2px;
 }
@@ -654,11 +654,19 @@ button.result:focus-visible {
   height: 18px;
   margin-left: 6px;
   padding: 0 5px;
+  border: 0;
   border-radius: 0;
   color: #fff;
+  font: inherit;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1;
   vertical-align: 1px;
+  cursor: default;
+}
+
+.row-alert-count:focus-visible {
+  outline: none;
 }
 
 .row-alert-count.expired {

@@ -150,7 +150,7 @@ export default function AlertsPage() {
         <h1>Alerts</h1>
         <p className="summary">
           {plural(active.length, "active alert")}. Select an alert to see its stock, and clear
-          it once you've dealt with it.
+          it once you’ve dealt with it.
         </p>
       </div>
 
@@ -159,7 +159,7 @@ export default function AlertsPage() {
           Active <span className="count">{active.length}</span>
         </h2>
         {active.length === 0 ? (
-          <p className="muted">No active alerts. You're all caught up.</p>
+          <p className="muted">No active alerts. You’re all caught up.</p>
         ) : (
           <div className="alert-list">
             {active.map((a) => (

@@ -149,7 +149,7 @@ function RowCard({ row, products, byId, hasSample, result, image, onChange }) {
       </label>
       {product && !hasSample(product) && (
         <p className="muted small sim-hint">
-          The mock model has no image for this product, so readings rely on the row's setup.
+          The mock model has no image for this product, so readings rely on the row’s setup.
         </p>
       )}
 
@@ -196,7 +196,7 @@ function RowCard({ row, products, byId, hasSample, result, image, onChange }) {
 
       <footer className="sim-row-foot">
         <span className="muted">Scale ≈ {formatGrams(rowWeight(row, product))}</span>
-        {image && <img src={image} alt={`Last image sent for ${row.label}`} className="sim-thumb" />}
+        {image && <img src={image} alt={`Last capture sent for ${row.label}`} className="sim-thumb" />}
       </footer>
 
       {result && !row.dirty && (
@@ -243,7 +243,7 @@ function RecognizerPanel({ samples }) {
       <summary>Image recognition (mock)</summary>
       <p className="muted small">
         The mock model knows one image per product, plus an empty shelf. Each image has one set
-        output; any other image isn't recognized.
+        output; any other image isn’t recognized.
       </p>
       <label className="field">
         <span>Try a PNG</span>

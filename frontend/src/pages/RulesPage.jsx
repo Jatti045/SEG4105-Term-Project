@@ -180,6 +180,8 @@ function AddRuleForm({ products, defaultWarning, onSaved, onCancel }) {
     <form className="product-form" onSubmit={save}>
       <label className="field">
         <span>Product</span>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- in a modal <dialog>, autofocus picks
+            the first field instead of the × button, as the HTML spec recommends. */}
         <select value={productId} onChange={(e) => setProductId(e.target.value)} autoFocus>
           {products.map((p) => (
             <option key={p.product_id} value={p.product_id}>

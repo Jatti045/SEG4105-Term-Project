@@ -1,0 +1,22 @@
+# Python lint rules for the backend and scripts: `ruff check`.
+line-length = 100
+target-version = "py311"
+extend-exclude = ["backend/.venv"]
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "S", "C90", "N", "PL", "RUF"]
+ignore = [
+    # FastAPI declares dependencies as defaults: `db: Connection = Depends(get_db)`.
+    "B008",
+]
+
+[lint.per-file-ignores]
+# Tests use assert and literal expected values.
+"backend/tests/*" = ["S101", "PLR2004"]
+
+[lint.isort]
+# The backend's modules import each other by bare name (`from db import get_db`).
+known-first-party = ["auth", "catalog", "checks", "db", "inventory", "main", "manager", "readings", "recognition", "tests"]
+
+[lint.mccabe]
+max-complexity = 10

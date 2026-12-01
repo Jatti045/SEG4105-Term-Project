@@ -1,15 +1,14 @@
 """Product catalog API."""
 
 from fastapi import APIRouter, Depends
-from psycopg import Connection
 
-from db import get_db
+from db import Db, get_db
 
 router = APIRouter(prefix="/api/products", tags=["catalog"])
 
 
 @router.get("")
-def list_products(db: Connection = Depends(get_db)):
+def list_products(db: Db = Depends(get_db)):
     """The catalog: every active product with its category, weights, and recognition label.
 
     Fridges pull this to set up which product each row holds.

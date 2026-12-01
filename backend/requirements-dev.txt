@@ -1,0 +1,11 @@
+# Testing and analysis tools (not needed to run the app).
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1
+radon==6.0.1
+mypy==2.4.1
+locust==2.47.0

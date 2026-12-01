@@ -4,12 +4,12 @@ from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from psycopg import Connection, sql
+from psycopg import sql
 from pydantic import BaseModel, Field, field_validator
 
 from auth import require_manager
 from checks import DEFAULT_EXPIRY_WARNING_DAYS, ROW_READINGS, run_all_checks
-from db import get_db
+from db import Db, fetch_one, get_db
 
 router = APIRouter(prefix="/api/manager", dependencies=[Depends(require_manager)])
 
@@ -49,7 +49,7 @@ STATUS_RANK = {"fresh": 0, "expiring": 1, "expired": 2}
 
 
 @router.get("/stock")
-def stock(db: Connection = Depends(get_db)):
+def stock(db: Db = Depends(get_db)):
     """Products grouped by category, each with its total and its in-stock items."""
     categories = db.execute(
         "SELECT category_id, name FROM categories ORDER BY name"
@@ -105,7 +105,7 @@ def stock(db: Connection = Depends(get_db)):
         # Items are sorted by expiry, so the first one expires soonest.
         product["next_expiry"] = product_items[0]["expiry_date"] if product_items else None
         product["status"] = max(
-            (i["status"] for i in product_items), key=STATUS_RANK.get, default=None
+            (i["status"] for i in product_items), key=lambda s: STATUS_RANK[s], default=None
         )
         product["low_stock"] = threshold is not None and len(product_items) <= threshold
         by_category[product.pop("category_id")]["products"].append(product)
@@ -122,7 +122,7 @@ def throw_out(
     item_id: int,
     body: ThrowOutRequest,
     user: dict = Depends(require_manager),
-    db: Connection = Depends(get_db),
+    db: Db = Depends(get_db),
 ):
     """Record that an in-stock item was thrown out."""
     with db.transaction():
@@ -196,7 +196,7 @@ def period_buckets(period: Period, start: date, end: date) -> list[tuple[date, d
     return [(d, d) for d in days]
 
 
-def counts_by_product(db: Connection, query: str, params: tuple) -> dict[int, int]:
+def counts_by_product(db: Db, query: str, params: tuple) -> dict[int, int]:
     return {r["product_id"]: r["n"] for r in db.execute(query, params).fetchall()}
 
 
@@ -204,7 +204,7 @@ def counts_by_product(db: Connection, query: str, params: tuple) -> dict[int, in
 def history(
     period: Period = "week",
     anchor: date | None = Query(None, alias="date"),
-    db: Connection = Depends(get_db),
+    db: Db = Depends(get_db),
 ):
     """Stock report for the day, week, month, or year containing `date` (default today).
 
@@ -213,7 +213,7 @@ def history(
     dictionary: opening + added - closing - thrown out. Weeks and months are
     also broken down into end-of-day stock, years into end-of-month stock.
     """
-    today = db.execute("SELECT current_date AS today").fetchone()["today"]
+    today = fetch_one(db.execute("SELECT current_date AS today"))["today"]
     start, end = period_bounds(period, min(anchor or today, today))
     last = min(end, today)  # No data after today.
     range_params = (start, last + timedelta(days=1))
@@ -253,9 +253,9 @@ def history(
         range_params,
     )
 
-    first_snapshot = db.execute(
-        "SELECT min(snapshot_date) AS first FROM stock_snapshots"
-    ).fetchone()["first"]
+    first_snapshot = fetch_one(
+        db.execute("SELECT min(snapshot_date) AS first FROM stock_snapshots")
+    )["first"]
 
     def stock_on(product_id: int, day: date) -> int | None:
         """End-of-day stock. Today's is the live count, and before tracking began
@@ -296,7 +296,7 @@ def history(
         for key in totals:
             totals[key] += p[key] or 0
 
-    waste_params = range_params + (WASTE_LOG_LIMIT,)
+    waste_params = (*range_params, WASTE_LOG_LIMIT)
     waste = db.execute(
         """
         SELECT w.waste_id, w.recorded_at, w.reason, w.item_id,
@@ -327,7 +327,7 @@ def history(
 
 
 @router.get("/alerts")
-def alerts(db: Connection = Depends(get_db)):
+def alerts(db: Db = Depends(get_db)):
     """Active alerts, then cleared ones, newest first."""
     rows = db.execute(
         f"""
@@ -355,7 +355,7 @@ def alerts(db: Connection = Depends(get_db)):
         LEFT JOIN ({IN_STOCK_COUNTS}) n ON n.product_id = a.product_id
         LEFT JOIN ({ROW_READINGS}) rr   ON rr.row_id = a.row_id
         ORDER BY a.raised_at DESC, a.alert_id DESC
-        """
+        """  # Only constants are interpolated.  # noqa: S608  # nosec B608
     ).fetchall()
     return {
         "active": [a for a in rows if a["status"] == "active"],
@@ -364,7 +364,7 @@ def alerts(db: Connection = Depends(get_db)):
 
 
 @router.post("/alerts/check")
-def run_checks(db: Connection = Depends(get_db)):
+def run_checks(db: Db = Depends(get_db)):
     """Run the expiry, low-stock, and weight checks, and raise any new alerts.
 
     Readings, throw-outs, and rule changes run them too. The dashboard also runs
@@ -375,7 +375,7 @@ def run_checks(db: Connection = Depends(get_db)):
 
 
 @router.post("/alerts/{alert_id}/clear")
-def clear_alert(alert_id: int, db: Connection = Depends(get_db)):
+def clear_alert(alert_id: int, db: Db = Depends(get_db)):
     """Mark an alert as seen. Clearing an already-cleared alert is a no-op."""
     alert = db.execute(
         "UPDATE alerts SET status = 'cleared' WHERE alert_id = %s RETURNING alert_id, status",
@@ -387,7 +387,7 @@ def clear_alert(alert_id: int, db: Connection = Depends(get_db)):
 
 
 @router.get("/rules")
-def rules(db: Connection = Depends(get_db)):
+def rules(db: Db = Depends(get_db)):
     """Each product's alert limits, grouped by category."""
     rows = db.execute(
         """
@@ -412,14 +412,15 @@ class RuleUpdate(BaseModel):
 
 
 @router.put("/rules/{product_id}")
-def update_rule(product_id: int, body: RuleUpdate, db: Connection = Depends(get_db)):
+def update_rule(product_id: int, body: RuleUpdate, db: Db = Depends(get_db)):
     """Set a product's alert limits, creating them if the product has none yet."""
     if db.execute("SELECT 1 FROM products WHERE product_id = %s", (product_id,)).fetchone() is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Product not found.")
     with db.transaction():
         rule = db.execute(
             """
-            INSERT INTO alert_thresholds (product_id, low_stock_threshold, expiry_warning_days, updated_at)
+            INSERT INTO alert_thresholds
+                (product_id, low_stock_threshold, expiry_warning_days, updated_at)
             VALUES (%s, %s, %s, now())
             ON CONFLICT (product_id) DO UPDATE
             SET low_stock_threshold = EXCLUDED.low_stock_threshold,
@@ -435,7 +436,7 @@ def update_rule(product_id: int, body: RuleUpdate, db: Connection = Depends(get_
 
 
 @router.delete("/rules/{product_id}")
-def delete_rule(product_id: int, db: Connection = Depends(get_db)):
+def delete_rule(product_id: int, db: Db = Depends(get_db)):
     """Remove a product's alert limits. It then gets no low-stock alerts, and expiry
     alerts use the default warning window."""
     deleted = db.execute(
@@ -447,10 +448,11 @@ def delete_rule(product_id: int, db: Connection = Depends(get_db)):
 
 
 @router.get("/floor")
-def floor(db: Connection = Depends(get_db)):
+def floor(db: Db = Depends(get_db)):
     """Every fridge with its rows and the items in each, for the floor plan and search."""
+    # Only constants are interpolated.
     fridges = db.execute(
-        f"SELECT {FRIDGE_COLUMNS} FROM fridges ORDER BY fridge_id"
+        f"SELECT {FRIDGE_COLUMNS} FROM fridges ORDER BY fridge_id"  # noqa: S608  # nosec B608
     ).fetchall()
     rows = db.execute(
         """
@@ -490,7 +492,7 @@ def floor(db: Connection = Depends(get_db)):
         LEFT JOIN ({ROW_READINGS}) rr   ON rr.row_id = a.row_id
         WHERE a.status = 'active'
         ORDER BY a.raised_at DESC, a.alert_id DESC
-        """
+        """  # Only constants are interpolated.  # noqa: S608  # nosec B608
     ).fetchall()
 
     by_row = {r["row_id"]: {**r, "items": [], "alerts": []} for r in rows}
@@ -539,14 +541,16 @@ class FridgeUpdate(BaseModel):
 
 
 @router.patch("/fridges/{fridge_id}")
-def update_fridge(fridge_id: int, body: FridgeUpdate, db: Connection = Depends(get_db)):
+def update_fridge(fridge_id: int, body: FridgeUpdate, db: Db = Depends(get_db)):
     """Rename a fridge, or move or resize it on the floor plan."""
     changes = body.model_dump(exclude_none=True)
     if not changes:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Nothing to change.")
     with db.transaction():
+        # Only constants are interpolated.
         fridge = db.execute(
-            f"SELECT {FRIDGE_COLUMNS} FROM fridges WHERE fridge_id = %s FOR UPDATE", (fridge_id,)
+            f"SELECT {FRIDGE_COLUMNS} FROM fridges WHERE fridge_id = %s FOR UPDATE",  # noqa: S608  # nosec B608
+            (fridge_id,),
         ).fetchone()
         if fridge is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Fridge not found.")
@@ -589,7 +593,7 @@ class FridgeCreate(BaseModel):
 
 
 @router.post("/fridges", status_code=status.HTTP_201_CREATED)
-def create_fridge(body: FridgeCreate, db: Connection = Depends(get_db)):
+def create_fridge(body: FridgeCreate, db: Db = Depends(get_db)):
     """Add a fridge to the floor plan, with its shelves of empty rows.
 
     It stays offline until it sends its first reading.
@@ -600,14 +604,15 @@ def create_fridge(body: FridgeCreate, db: Connection = Depends(get_db)):
             f"The fridge must fit inside the {PLAN_WIDTH} x {PLAN_HEIGHT} floor plan.",
         )
     with db.transaction():
-        fridge = db.execute(
+        cursor = db.execute(
             f"""
             INSERT INTO fridges (name, location, plan_x, plan_y, plan_w, plan_h)
             VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING {FRIDGE_COLUMNS}
-            """,
+            """,  # Only constants are interpolated.  # noqa: S608  # nosec B608
             (body.name, body.location, body.plan_x, body.plan_y, body.plan_w, body.plan_h),
-        ).fetchone()
+        )
+        fridge = fetch_one(cursor)
         db.execute(
             """
             INSERT INTO rows (fridge_id, label)
